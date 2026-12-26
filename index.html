@@ -1,1 +1,358 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agent Orchestrator — Vishal Patel</title><style>*{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto}body{margin:0;background:#070b18;color:#fff}.w{max-width:1150px;margin:auto;padding:28px 20px}h1{margin:0;font-size:34px}.s{color:#a5b4fc;margin:6px 0 18px}.panel{background:#0f1630;border:1px solid #26335f;border-radius:18px;padding:20px;margin-bottom:16px}input{width:100%;padding:15px;border-radius:12px;border:1px solid #334155;background:#151b36;color:#fff;font-size:17px}button{width:100%;margin-top:12px;padding:16px;border:0;border-radius:12px;background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;font-size:18px;font-weight:800;cursor:pointer}button:disabled{opacity:.55}.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:20px 0}.node{flex:1;min-width:135px;background:#151b36;border:1px solid #334155;border-radius:14px;padding:14px;text-align:center;transition:.3s}.node.active{border-color:#facc15;box-shadow:0 0 0 3px rgba(250,204,21,.2)}.node.done{border-color:#22c55e}.ic{font-size:30px}.node b{display:block;margin:6px 0}.node span{font-size:12px;color:#cbd5e1}.arr{color:#38bdf8;font-size:24px;font-weight:900}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media(max-width:760px){.grid{grid-template-columns:1fr}h1{font-size:26px}}.card{background:#151b36;border:1px solid #334155;border-radius:14px;padding:16px;min-height:170px}.card.active{border-color:#facc15}.card.done{border-color:#22c55e}.st{font-size:11px;font-weight:900;color:#94a3b8}.run{color:#facc15}.ok{color:#4ade80}.out{white-space:pre-line;font-size:14px;line-height:1.6;color:#e2e8f0;margin-top:10px}.bar{height:10px;background:#1e293b;border-radius:99px;overflow:hidden;margin:18px 0}.fill{height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#a78bfa);transition:width .7s}.final{display:none;margin-top:16px;background:linear-gradient(135deg,#14532d,#166534);border:1px solid #22c55e;border-radius:16px;padding:20px}.log{margin-top:16px;background:#050814;border:1px solid #1e293b;border-radius:12px;padding:14px;font-family:ui-monospace,monospace;font-size:13px;color:#86efac;min-height:90px;white-space:pre-line}.big{font-size:44px;font-weight:900;color:#38bdf8}.dept{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chip{background:#151b36;border:1px solid #334155;border-radius:99px;padding:7px 12px;font-size:13px}.reg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;max-height:340px;overflow:auto;margin-top:12px}.agent{background:#151b36;border:1px solid #26335f;border-radius:10px;padding:9px;font-size:12px}.agent b{display:block;font-size:13px}.agent span{color:#94a3b8}.arch{text-align:center;color:#a5b4fc;font-weight:700;margin:14px 0}footer{text-align:center;color:#94a3b8;padding:18px;font-size:13px}</style></head><body><div class="w"><h1>🤖 Agent Orchestrator — Vishal Patel</h1><div class="s">Built by Vishal Patel • Multi-Agent Pipeline • Live Workflow Demo</div><div class="arch">Frontend → Backend API → Manager Agent → Parallel LLM Agents → Verifier → Final Output</div><div class="panel"><div class="big">250</div><b>TOTAL AGENTS REGISTERED</b><div class="dept" id="dept"></div><input id="search" placeholder="Search 250 agents... (e.g. Research, Script, Verifier)"><div class="reg" id="reg"></div></div><div class="panel"><label><b>Enter any topic:</b></label><input id="topic" value="AI Ad, Bina Camera"><button id="run">▶ RUN PIPELINE LIVE</button><div class="bar"><div class="fill" id="fill"></div></div><div class="flow"><div class="node" id="n1"><div class="ic">👤</div><b>User Input</b><span>Topic given</span></div><div class="arr">→</div><div class="node" id="n2"><div class="ic">🧠</div><b>Manager Agent</b><span>Splits task</span></div><div class="arr">→</div><div class="node" id="n3"><div class="ic">⚡</div><b>Parallel Agents ×3</b><span>Same time</span></div><div class="arr">→</div><div class="node" id="n4"><div class="ic">✅</div><b>Verifier Agent</b><span>Quality check</span></div><div class="arr">→</div><div class="node" id="n5"><div class="ic">🎬</div><b>Final Output</b><span>Ready pack</span></div></div><div class="grid"><div class="card" id="c1"><b>🔍 Research Agent</b><div class="st" id="s1">● WAITING</div><div class="out" id="o1"></div></div><div class="card" id="c2"><b>✍️ Script Agent</b><div class="st" id="s2">● WAITING</div><div class="out" id="o2"></div></div><div class="card" id="c3"><b>🎨 Visual Agent</b><div class="st" id="s3">● WAITING</div><div class="out" id="o3"></div></div></div><div class="final" id="final"></div><div class="log" id="log">System ready. 250 agents registered. Waiting for run...</div></div><footer>Agent Orchestrator · designed &amp; built by Vishal Patel</footer></div><script>const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms));const DEPT={"Research":30,"Script":30,"Visual":30,"Video Editing":30,"Voice":20,"SEO/YouTube":25,"Social Media":25,"Teaching/PPT":25,"Job/Career":15,"QA/Verifier":20};let agents=[],id=1;for(const[d,c]of Object.entries(DEPT)){for(let i=1;i<=c;i++)agents.push({id:id++,name:d+" Agent "+String(i).padStart(2,"0"),dept:d,status:"STANDBY"});$("dept").innerHTML+=`<span class="chip">${d}: <b>${c}</b></span>`}function render(q=""){const f=agents.filter(a=>(a.name+" "+a.dept).toLowerCase().includes(q.toLowerCase()));$("reg").innerHTML=f.map(a=>`<div class="agent"><b>#${a.id} ${a.name}</b><span>${a.dept} • ${a.status}</span></div>`).join("")||"<div>No agent found</div>"}render();$("search").oninput=e=>render(e.target.value);function log(m){$("log").textContent+="\n["+new Date().toLocaleTimeString()+"] "+m}async function step(node,pct,msg){$(node).classList.add("active");$("fill").style.width=pct+"%";log(msg);await wait(1100);$(node).classList.remove("active");$(node).classList.add("done")}$("run").onclick=async()=>{const t=$("topic").value.trim()||"AI Ad, Bina Camera";$("run").disabled=true;$("run").textContent="⏳ PIPELINE RUNNING...";$("final").style.display="none";$("log").textContent="";["n1","n2","n3","n4","n5","c1","c2","c3"].forEach(x=>$(x).classList.remove("done","active"));["o1","o2","o3"].forEach(x=>$(x).textContent="");await step("n1",10,'User input received: "'+t+'"');await step("n2",25,"Manager Agent: task split into Research, Script, Visual");$("n3").classList.add("active");["c1","c2","c3"].forEach(x=>$(x).classList.add("active"));["s1","s2","s3"].forEach(x=>{$(x).textContent="● RUNNING IN PARALLEL...";$(x).className="st run"});$("fill").style.width="45%";log("Parallel execution: 3 specialist agents working at same time (250 registered, relevant subset active)");await wait(1800);$("o1").textContent="Pain point: time + cost problem\nTrending angle: "+t+'\nStrongest hook: "'+t+' — bina tension?"';$("s1").textContent="● DONE";$("s1").className="st ok";$("c1").classList.add("done");log("Research Agent completed");await wait(1400);$("o2").textContent="0-3s Hook: "+t+"\n3-8s Problem\n8-15s Demo / Solution\n15-26s Result reveal\n26-30s CTA: Comment AI";$("s2").textContent="● DONE";$("s2").className="st ok";$("c2").classList.add("done");$("fill").style.width="65%";log("Script Agent completed");await wait(1400);$("o3").textContent="Thumbnail: "+t.toUpperCase()+"!\nComposition: creator + phone + arrow\nColors: Black + Cyan + Gold\nCaption + 5 hashtags ready";$("s3").textContent="● DONE";$("s3").className="st ok";$("c3").classList.add("done");$("n3").classList.remove("active");$("n3").classList.add("done");$("fill").style.width="80%";log("Visual Agent completed");await step("n4",92,"Verifier Agent: quality check passed, weak points removed");await step("n5",100,"Synthesis complete: final pack ready");$("final").style.display="block";$("final").innerHTML='<h2 style="margin:0 0 10px">✅ Final Output — '+t+'</h2><div class="out">Hook: "'+t+' — bina tension?"\nScript: Hook → Problem → Demo → Result → CTA\nThumbnail + Caption + Hashtags: Ready\nNext step: Human approval before publishing.</div>';log("Pipeline finished successfully.");$("run").disabled=false;$("run").textContent="▶ RUN AGAIN WITH NEW TOPIC"};</script></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>James Bond</title><style>*{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto}body{margin:0;background:#070b18;color:#fff}.w{max-width:1150px;margin:auto;padding:28px 20px}h1{margin:0;font-size:34px}.s{color:#a5b4fc;margin:6px 0 18px}.panel{background:#0f1630;border:1px solid #26335f;border-radius:18px;padding:20px;margin-bottom:16px}input{width:100%;padding:15px;border-radius:12px;border:1px solid #334155;background:#151b36;color:#fff;font-size:17px}button{width:100%;margin-top:12px;padding:16px;border:0;border-radius:12px;background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;font-size:18px;font-weight:800;cursor:pointer}button:disabled{opacity:.55}.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:20px 0}.node{flex:1;min-width:135px;background:#151b36;border:1px solid #334155;border-radius:14px;padding:14px;text-align:center;transition:.3s}.node.active{border-color:#facc15;box-shadow:0 0 0 3px rgba(250,204,21,.2)}.node.done{border-color:#22c55e}.ic{font-size:30px}.node b{display:block;margin:6px 0}.node span{font-size:12px;color:#cbd5e1}.arr{color:#38bdf8;font-size:24px;font-weight:900}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media(max-width:760px){.grid{grid-template-columns:1fr}h1{font-size:26px}}.card{background:#151b36;border:1px solid #334155;border-radius:14px;padding:16px;min-height:170px}.card.active{border-color:#facc15}.card.done{border-color:#22c55e}.st{font-size:11px;font-weight:900;color:#94a3b8}.run{color:#facc15}.ok{color:#4ade80}.out{white-space:pre-line;font-size:14px;line-height:1.6;color:#e2e8f0;margin-top:10px}.bar{height:10px;background:#1e293b;border-radius:99px;overflow:hidden;margin:18px 0}.fill{height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#a78bfa);transition:width .7s}.final{display:none;margin-top:16px;background:linear-gradient(135deg,#14532d,#166534);border:1px solid #22c55e;border-radius:16px;padding:20px}.log{margin-top:16px;background:#050814;border:1px solid #1e293b;border-radius:12px;padding:14px;font-family:ui-monospace,monospace;font-size:13px;color:#86efac;min-height:90px;white-space:pre-line}.big{font-size:44px;font-weight:900;color:#38bdf8}.dept{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chip{background:#151b36;border:1px solid #334155;border-radius:99px;padding:7px 12px;font-size:13px}.reg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;max-height:340px;overflow:auto;margin-top:12px}.agent{background:#151b36;border:1px solid #26335f;border-radius:10px;padding:9px;font-size:12px}.agent b{display:block;font-size:13px}.agent span{color:#94a3b8}.agent.active{border-color:#facc15;background:#2a2410;box-shadow:0 0 0 2px rgba(250,204,21,.25)}.agent.active span{color:#facc15;font-weight:800}.agent.done{border-color:#22c55e;background:#0f2a1a}.agent.done span{color:#4ade80;font-weight:800}.counter{margin:12px 0;padding:12px 14px;border:1px solid #334155;border-radius:12px;background:#151b36;font-size:16px;font-weight:900;text-align:center;color:#e2e8f0}.counter b{color:#facc15}.counter .doneN{color:#4ade80}.chip.on{border-color:#facc15;color:#facc15}.arch{text-align:center;color:#a5b4fc;font-weight:700;margin:14px 0}.mode{display:none;margin-top:10px;text-align:center;font-size:13px;font-weight:800;color:#facc15}.mode.live{color:#4ade80}.desks-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.desks-head h2{margin:0;font-size:24px}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;font-weight:800;color:#cbd5e1;margin:10px 0}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.zones{display:grid;grid-template-columns:1fr 1fr;gap:14px}.zone{background:#0a1128;border:1px solid #26335f;border-radius:14px;padding:14px}.zone h3{margin:0 0 4px;font-size:16px}.zone .zst{font-size:11px;font-weight:900;color:#94a3b8;margin-bottom:10px}.zone.on{border-color:#facc15}.zone.done{border-color:#22c55e}.deskgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}.desk{background:#151b36;border:1px solid #26335f;border-radius:10px;padding:8px 6px;text-align:center;transition:.25s}.monitor{width:42px;height:30px;margin:0 auto 5px;border:2px solid #475569;border-radius:5px;background:#1e293b;position:relative;display:flex;align-items:center;justify-content:center;font-size:15px}.monitor:after{content:"";position:absolute;left:50%;bottom:-7px;width:16px;height:5px;transform:translateX(-50%);background:#475569;border-radius:2px}.desk b{display:block;font-size:11px;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.desk span{font-size:9px;font-weight:900;color:#94a3b8}.desk .light{display:inline-block;width:8px;height:8px;border-radius:50%;background:#64748b;margin-right:4px;vertical-align:middle}.desk.active{border-color:#facc15;background:#2a2410;box-shadow:0 0 10px rgba(250,204,21,.25)}.desk.active .monitor{border-color:#facc15;background:#713f12;animation:pulse .8s infinite alternate}.desk.active span{color:#facc15}.desk.active .light{background:#facc15;box-shadow:0 0 8px #facc15}.desk.done{border-color:#22c55e;background:#0f2a1a}.desk.done .monitor{border-color:#22c55e;background:#14532d}.desk.done span{color:#4ade80}.desk.done .light{background:#22c55e;box-shadow:0 0 8px #22c55e}@keyframes pulse{from{filter:brightness(.75)}to{filter:brightness(1.45)}}@media(max-width:760px){.zones{grid-template-columns:1fr}.deskgrid{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}.monitor{width:36px;height:26px}}footer{text-align:center;color:#94a3b8;padding:18px;font-size:13px}</style></head><body><div class="w"><h1>🤖 James Bond</h1><div class="s">Built by James Bond • Multi-Agent Pipeline • Live Workflow Demo</div><div class="arch">Frontend → Backend API → Manager Agent → Parallel LLM Agents → Verifier → Final Output</div><div class="panel" style="display:none"><div class="big">250</div><b>TOTAL AGENTS REGISTERED</b><div class="counter" id="counter">0 ACTIVE • 0 DONE • 250 STANDBY</div><div class="dept" id="dept"></div><input id="search" placeholder="Search 250 agents... (e.g. Research, Script, Verifier)"><div class="reg" id="reg"></div></div><div class="panel"><label><b>Enter any topic:</b></label><input id="topic" value="AI Ad, Bina Camera"><button id="run">▶ RUN PIPELINE LIVE</button><div class="mode" id="mode"></div><div class="counter" id="counter2">0 ACTIVE • 0 DONE • 250 STANDBY</div><div class="bar"><div class="fill" id="fill"></div></div><div class="flow"><div class="node" id="n1"><div class="ic">👤</div><b>User Input</b><span>Topic given</span></div><div class="arr">→</div><div class="node" id="n2"><div class="ic">🧠</div><b>Manager Agent</b><span>Splits task</span></div><div class="arr">→</div><div class="node" id="n3"><div class="ic">⚡</div><b>Parallel Agents ×3</b><span>Same time</span></div><div class="arr">→</div><div class="node" id="n4"><div class="ic">✅</div><b>Verifier Agent</b><span>Quality check</span></div><div class="arr">→</div><div class="node" id="n5"><div class="ic">🎬</div><b>Final Output</b><span>Ready pack</span></div></div><div class="grid"><div class="card" id="c1"><b>🔍 Research Agent</b><div class="st" id="s1">● WAITING</div><div class="out" id="o1"></div></div><div class="card" id="c2"><b>✍️ Script Agent</b><div class="st" id="s2">● WAITING</div><div class="out" id="o2"></div></div><div class="card" id="c3"><b>🎨 Visual Agent</b><div class="st" id="s3">● WAITING</div><div class="out" id="o3"></div></div></div><div class="final" id="final"></div><div class="panel" id="thumbPanel" style="text-align:center">
+<h2 style="margin:0 0 6px">🎞️ Animated Thumbnail</h2>
+<div style="color:#a5b4fc;font-size:13px;margin-bottom:12px">Topic nakho, style pasand karo, animated thumbnail ready — download pan thase. Image vagar, fakt rang + text + animation.</div>
+<canvas id="tcanvas" width="540" height="960" style="width:min(280px,78vw);border-radius:16px;border:1px solid #334155;background:#000"></canvas>
+<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0">
+<button class="tstyle" data-style="pop" style="width:auto;padding:10px 16px;font-size:14px">💥 Pop</button>
+<button class="tstyle" data-style="zoom" style="width:auto;padding:10px 16px;font-size:14px">🔍 Zoom</button>
+<button class="tstyle" data-style="confetti" style="width:auto;padding:10px 16px;font-size:14px">🎉 Confetti</button>
+<button class="tstyle" data-style="shake" style="width:auto;padding:10px 16px;font-size:14px">📳 Shake</button>
+<button class="tstyle" data-style="glow" style="width:auto;padding:10px 16px;font-size:14px">✨ Glow</button>
+<button class="tstyle" data-style="slide" style="width:auto;padding:10px 16px;font-size:14px">➡ Slide</button>
+</div>
+<button id="tdownload">⬇ ANIMATED THUMBNAIL DOWNLOAD (WebM)</button>
+<div id="tstatus" style="color:#a5b4fc;margin-top:10px;font-size:13px"></div>
+</div><div class="log" id="log">System ready. 250 agents registered. Waiting for run...</div></div><div class="panel" id="desksPanel"><div class="desks-head"><h2>🖥️ Agent Desks — Live Office</h2><div class="counter" id="counter3" style="margin:0">0 ACTIVE • 0 DONE • 250 STANDBY</div></div><div class="legend"><span><i style="background:#64748b"></i>STANDBY</span><span><i style="background:#facc15"></i>ACTIVE — working</span><span><i style="background:#22c55e"></i>DONE</span></div><div class="zones" id="zones"></div></div><footer>James Bond · designed &amp; built by James Bond</footer></div><script>
+const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const DEPT={"Research":30,"Script":30,"Visual":30,"Video Editing":30,"Voice":20,"SEO/YouTube":25,"Social Media":25,"Teaching/PPT":25,"Job/Career":15,"QA/Verifier":20};
+let agents=[],id=1;
+for(const[d,c]of Object.entries(DEPT)){
+  for(let i=1;i<=c;i++)agents.push({id:id++,name:d+" Agent "+String(i).padStart(2,"0"),dept:d,status:"STANDBY"});
+  $("dept").innerHTML+=`<span class="chip" id="chip-${d.replace(/[^A-Za-z]/g,"")}">${d}: <b>${c}</b></span>`;
+}
+
+
+// Manager topic analysis: dynamic department activation (not fixed).
+const DEPT_SIZES={"Research":30,"Script":30,"Visual":30,"Video Editing":30,"Voice":20,"SEO/YouTube":25,"Social Media":25,"Teaching/PPT":25,"Job/Career":15,"QA/Verifier":20};
+function analyzeTopic(topic){
+  const t=(" "+String(topic||"").toLowerCase()+" ");
+  const words=t.trim().split(/\s+/).filter(Boolean);
+  const cats={
+    "Video Editing":["video","reel","reels","film","ad","ads","advertisement","editing","edit","camera","shoot","youtube","shorts","trailer","animation"],
+    "Voice":["voice","audio","song","music","dubbing","narration","voiceover","singing"],
+    "SEO/YouTube":["seo","youtube","ranking","views","viral","trend","trending","hashtag","hashtags","channel","subscribers"],
+    "Social Media":["instagram","social","reel","reels","post","caption","viral","followers","facebook","linkedin post"],
+    "Teaching/PPT":["teach","teaching","ppt","presentation","lecture","class","student","students","course","notes","exam","syllabus","training","workshop","lesson","tutorial"],
+    "Job/Career":["job","career","interview","resume","cv","hiring","salary","linkedin","naukri","placement"],
+    "Visual":["thumbnail","poster","design","image","visual","banner","logo","photo"],
+    "Script":["script","story","dialogue","screenplay"],
+    "Research":["research","analysis","data","report","market","statistics"]
+  };
+  const hits={};let matched=[];
+  for(const[d,keys]of Object.entries(cats)){
+    let n=0;keys.forEach(k=>{if(t.includes(k))n++;});
+    if(n>0){hits[d]=n;matched.push(d);}
+  }
+  // Complexity: length + word count + category breadth + connectors.
+  let score=words.length + matched.length*3 + (t.match(/,| and | plus | with | for /g)||[]).length*2;
+  const level=score<=7?"simple":score<=16?"medium":"complex";
+  const scale=level==="simple"?0.75:level==="medium"?1.15:1.55;
+  // Small deterministic variation so different topics engage different counts.
+  let hash=0;for(let i=0;i<t.length;i++)hash=(hash*31+t.charCodeAt(i))%997;
+  const vary=(hash%5)-2;
+  const plan={};
+  const add=(d,n)=>{plan[d]=Math.max(3,Math.min(DEPT_SIZES[d]-(d==="Research"?6:0),Math.round(n)));};
+  // Core LLM pipeline departments always engaged, scaled by complexity.
+  add("Research",10*scale+vary+(hits["Research"]||0)*3);
+  add("Script",10*scale+((hash>>2)%5)-2+(hits["Script"]||0)*3);
+  add("Visual",8*scale+((hash>>3)%5)-2+(hits["Visual"]||0)*4);
+  add("QA/Verifier",7*scale+matched.length);
+  // Topic-matched specialist departments.
+  const base={"Video Editing":15,"Voice":9,"SEO/YouTube":11,"Social Media":11,"Teaching/PPT":17,"Job/Career":10};
+  for(const d of Object.keys(base)){
+    if(hits[d])add(d,base[d]*scale+(hits[d]-1)*4+vary);
+  }
+  // Teaching/job topics need less visual/social weight unless explicitly asked.
+  if(hits["Teaching/PPT"]&&!hits["Visual"])add("Visual",Math.max(4,plan["Visual"]-3));
+  let total=1+Object.values(plan).reduce((a,b)=>a+b,0); // +1 Manager
+  // Keep engaged roughly 30-140.
+  if(total<30){plan["Research"]+=30-total;total=30;}
+  if(total>140){
+    const factor=139/(total-1);
+    for(const d of Object.keys(plan))plan[d]=Math.max(4,Math.floor(plan[d]*factor));
+    total=1+Object.values(plan).reduce((a,b)=>a+b,0);
+  }
+  return{departments:plan,manager:1,total_engaged:total,complexity:level,matched_categories:matched};
+}
+
+// Dynamic subset activation: Manager analyzes topic, relevant departments/counts engage.
+let currentPlan=null;
+agents.forEach(a=>{a.manager=false;a.selected=false;});
+const managerAgent=agents.find(a=>a.dept==="Research"&&a.name.endsWith("30"));
+managerAgent.manager=true;
+function applyPlan(plan){
+  currentPlan=plan;
+  agents.forEach(a=>{
+    const num=parseInt(a.name.split(" ").pop(),10);
+    a.selected=!a.manager&&!!plan.departments[a.dept]&&num<=plan.departments[a.dept];
+  });
+  managerAgent.selected=true;
+}
+function planSummary(plan){
+  return Object.entries(plan.departments).map(([d,n])=>d+" "+n).join(" + ")+" + Manager 1 = "+plan.total_engaged+" engaged of 250 ("+plan.complexity+" topic)";
+}
+function counts(){
+  let active=0,done=0,standby=0;
+  agents.forEach(a=>{if(a.status==="ACTIVE")active++;else if(a.status==="DONE")done++;else standby++;});
+  return{active,done,standby,engaged:active+done};
+}
+function updateCounter(){
+  const c=counts();
+  const html=`<b>${c.active} ACTIVE</b> • <span class="doneN">${c.done} DONE</span> • ${c.standby} STANDBY`+(c.engaged?` &nbsp;(${c.engaged} engaged of 250)`:"");
+  $("counter").innerHTML=html;$("counter2").innerHTML=html;const c3=$("counter3");if(c3)c3.innerHTML=html;updateDesks();
+  Object.keys(DEPT).forEach(d=>{
+    const chip=$("chip-"+d.replace(/[^A-Za-z]/g,""));if(!chip)return;
+    const on=agents.some(a=>a.dept===d&&a.status==="ACTIVE");
+    chip.classList.toggle("on",on);
+  });
+}
+function refreshRegistry(){render($("search").value);updateCounter();}
+function setDeptStatus(dept,status){
+  agents.forEach(a=>{if(a.dept===dept&&a.selected&&!a.manager)a.status=status;});
+  refreshRegistry();
+}
+function setManagerStatus(status){managerAgent.status=status;refreshRegistry();}
+function resetAgents(){agents.forEach(a=>a.status="STANDBY");refreshRegistry();}
+function render(q=""){
+  const f=agents.filter(a=>(a.name+" "+a.dept).toLowerCase().includes(q.toLowerCase()));
+  $("reg").innerHTML=f.map(a=>`<div class="agent ${a.status.toLowerCase()}"><b>#${a.id} ${a.name}${a.manager?" 🧠":""}</b><span>${a.dept}${a.manager?" • MANAGER":""} • ${a.status}</span></div>`).join("")||"<div>No agent found</div>";
+}
+
+function buildDesks(){
+  const icons={"Research":"🔍","Script":"✍️","Visual":"🎨","Video Editing":"🎬","Voice":"🎙️","SEO/YouTube":"📈","Social Media":"📱","Teaching/PPT":"🎓","Job/Career":"💼","QA/Verifier":"✅"};
+  $("zones").innerHTML=Object.keys(DEPT).map(d=>{
+    const desks=agents.filter(a=>a.dept===d).map(a=>`<div class="desk standby" id="desk-${a.id}" title="#${a.id} ${a.name}"><div class="monitor">${a.manager?"🧠":icons[d]}</div><b>#${a.id} ${a.name.split(" ").slice(-2).join(" ")}</b><span><i class="light"></i><em style="font-style:normal">STANDBY</em></span></div>`).join("");
+    return `<section class="zone" id="zone-${d.replace(/[^A-Za-z]/g,"")}"><h3>${icons[d]} ${d} Desks</h3><div class="zst" id="zst-${d.replace(/[^A-Za-z]/g,"")}">${DEPT[d]} agents • STANDBY</div><div class="deskgrid">${desks}</div></section>`;
+  }).join("");
+}
+function updateDesks(){
+  if(!$("zones")||!$("zones").children.length)return;
+  agents.forEach(a=>{
+    const el=$("desk-"+a.id);if(!el)return;
+    el.className="desk "+a.status.toLowerCase();
+    const em=el.querySelector("em");if(em)em.textContent=a.status;
+  });
+  Object.keys(DEPT).forEach(d=>{
+    const key=d.replace(/[^A-Za-z]/g,""),zone=$("zone-"+key),zst=$("zst-"+key);if(!zone||!zst)return;
+    const list=agents.filter(a=>a.dept===d);
+    const act=list.filter(a=>a.status==="ACTIVE").length,done=list.filter(a=>a.status==="DONE").length;
+    zone.classList.toggle("on",act>0);zone.classList.toggle("done",act===0&&done>0);
+    zst.textContent=act?`${act} ACTIVE • ${done} DONE • ${list.length-act-done} STANDBY`:done?`✅ ${done} DONE • ${list.length-done} STANDBY`:`${list.length} agents • STANDBY`;
+  });
+}
+buildDesks();
+refreshRegistry();
+$("search").oninput=e=>render(e.target.value);
+function log(m){$("log").textContent+="\n["+new Date().toLocaleTimeString()+"] "+m;}
+async function step(node,pct,msg){
+  $(node).classList.add("active");$("fill").style.width=pct+"%";log(msg);
+  await wait(700);$(node).classList.remove("active");$(node).classList.add("done");
+}
+function setMode(text,live){
+  const m=$("mode");m.style.display="block";m.textContent=text;m.className="mode"+(live?" live":"");
+}
+function resetRun(){
+  $("final").style.display="none";$("log").textContent="";
+  ["n1","n2","n3","n4","n5","c1","c2","c3"].forEach(x=>$(x).classList.remove("done","active"));
+  ["o1","o2","o3"].forEach(x=>$(x).textContent="");
+  ["s1","s2","s3"].forEach(x=>{$(x).textContent="● WAITING";$(x).className="st";});
+  $("fill").style.width="0";
+  resetAgents();
+}
+function showFinal(title,body){
+  const f=$("final");f.style.display="block";f.textContent="";
+  const h=document.createElement("h2");h.style.margin="0 0 10px";h.textContent=title;
+  const d=document.createElement("div");d.className="out";d.textContent=body;
+  f.appendChild(h);f.appendChild(d);
+}
+async function parallelUI(plan){
+  $("n3").classList.add("active");
+  ["c1","c2","c3"].forEach(x=>$(x).classList.add("active"));
+  ["s1","s2","s3"].forEach(x=>{$(x).textContent="● RUNNING IN PARALLEL...";$(x).className="st run";});
+  $("fill").style.width="45%";
+  setDeptStatus("Research","ACTIVE");setDeptStatus("Script","ACTIVE");setDeptStatus("Visual","ACTIVE");
+  log("Parallel execution: Research "+plan.departments["Research"]+" + Script "+plan.departments["Script"]+" + Visual "+plan.departments["Visual"]+" agents ACTIVE at same time");
+}
+
+async function managerStep(plan){
+  setManagerStatus("ACTIVE");
+  log("Manager Agent analyzed topic ("+plan.complexity+") — activation plan: "+planSummary(plan));
+  await step("n2",25,"Manager Agent: task split into Research, Script, Visual");
+  setManagerStatus("DONE");
+}
+async function verifierStep(msg,plan){
+  log("QA/Verifier "+plan.departments["QA/Verifier"]+" agents checking quality");
+  setDeptStatus("QA/Verifier","ACTIVE");
+  await step("n4",92,msg);
+  setDeptStatus("QA/Verifier","DONE");
+  const c=counts();
+  log(`Registry final: ${c.active} ACTIVE • ${c.done} DONE • ${c.standby} STANDBY`);
+}
+async function departmentWaves(plan){
+  const core=["Research","Script","Visual","QA/Verifier"];
+  const extra=Object.keys(plan.departments).filter(d=>!core.includes(d));
+  for(const d of extra){
+    setDeptStatus(d,"ACTIVE");
+    log(d+" department: "+plan.departments[d]+" agents ACTIVE for this topic");
+    await wait(650);
+    setDeptStatus(d,"DONE");
+    log(d+" department completed");
+  }
+  const standby=Object.keys(DEPT).filter(d=>!plan.departments[d]);
+  if(standby.length)log("Not needed for this topic, staying STANDBY: "+standby.join(", "));
+}
+function agentDone(card,status,out,text,label){
+  $(out).textContent=text;$(status).textContent="● DONE";$(status).className="st ok";
+  $(card).classList.remove("active");$(card).classList.add("done");setDeptStatus(label.replace(" Agent",""),"DONE");log(label+" completed");
+}
+
+// Real backend run: POST /api/run-pipeline (Vercel serverless + Gemini LLM agents).
+async function runLive(t){
+  let plan=analyzeTopic(t);applyPlan(plan);
+  await step("n1",10,'User input received: "'+t+'"');
+  await managerStep(plan);
+  await parallelUI(plan);
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),60000);
+  let data;
+  try{
+    const res=await fetch("/api/run-pipeline",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({topic:t}),
+      signal:controller.signal
+    });
+    data=await res.json().catch(()=>null);
+    if(!res.ok||!data||!data.ok)throw new Error((data&&data.error)||("API error "+res.status));
+  }finally{clearTimeout(timer);}
+  if(data.activation_plan&&data.activation_plan.departments){plan=data.activation_plan;applyPlan(plan);refreshRegistry();log("Backend activation plan confirmed: "+planSummary(plan));}
+  const byName={};(data.agents||[]).forEach(a=>byName[a.agent]=a);
+  agentDone("c1","s1","o1",(byName["Research Agent"]||{}).output||"","Research Agent");
+  $("fill").style.width="60%";
+  agentDone("c2","s2","o2",(byName["Script Agent"]||{}).output||"","Script Agent");
+  $("fill").style.width="72%";
+  agentDone("c3","s3","o3",(byName["Visual Agent"]||{}).output||"","Visual Agent");
+  $("n3").classList.remove("active");$("n3").classList.add("done");$("fill").style.width="82%";
+  await departmentWaves(plan);
+  await verifierStep("Verifier Agent: quality check passed ("+((data.verifier||{}).seconds||"?")+"s)",plan);
+  await step("n5",100,"Synthesis complete: final pack ready in "+Math.round(((data.timings||{}).total_ms||0)/100)/10+"s");
+  showFinal("✅ Final Output — "+t,data.final_pack||"");
+  setMode("● LIVE MODE — real LLM agents via backend API",true);
+  log("Pipeline finished successfully (live backend).");
+}
+
+// Fallback: existing template animation, clearly labelled demo mode.
+async function runDemo(t,reason){
+  setMode("● DEMO MODE — backend unavailable, showing template animation",false);
+  log("Live backend unavailable ("+reason+"). Falling back to demo mode.");
+  resetRun();
+  const plan=analyzeTopic(t);applyPlan(plan);
+  await step("n1",10,'User input received: "'+t+'"');
+  await managerStep(plan);
+  await parallelUI(plan);
+  await wait(1600);
+  agentDone("c1","s1","o1","Pain point: time + cost problem\nTrending angle: "+t+'\nStrongest hook: "'+t+' — bina tension?"',"Research Agent");
+  await wait(1200);
+  agentDone("c2","s2","o2","0-3s Hook: "+t+"\n3-8s Problem\n8-15s Demo / Solution\n15-26s Result reveal\n26-30s CTA: Comment AI","Script Agent");
+  $("fill").style.width="65%";
+  await wait(1200);
+  agentDone("c3","s3","o3","Thumbnail: "+t.toUpperCase()+"!\nComposition: creator + phone + arrow\nColors: Black + Cyan + Gold\nCaption + 5 hashtags ready","Visual Agent");
+  $("n3").classList.remove("active");$("n3").classList.add("done");$("fill").style.width="80%";
+  await departmentWaves(plan);
+  await verifierStep("Verifier Agent: quality check passed, weak points removed",plan);
+  await step("n5",100,"Synthesis complete: final pack ready");
+  showFinal("✅ Final Output (Demo) — "+t,'Hook: "'+t+' — bina tension?"\nScript: Hook → Problem → Demo → Result → CTA\nThumbnail + Caption + Hashtags: Ready\nNext step: Human approval before publishing.');
+  log("Pipeline finished (demo mode).");
+}
+
+$("run").onclick=async()=>{
+  const t=$("topic").value.trim()||"AI Ad, Bina Camera";
+  $("run").disabled=true;$("run").textContent="⏳ PIPELINE RUNNING...";
+  resetRun();
+  try{
+    await runLive(t);
+  }catch(e){
+    await runDemo(t,e&&e.message?e.message:"network error");
+  }
+  $("run").disabled=false;$("run").textContent="▶ RUN AGAIN WITH NEW TOPIC";
+};
+
+// ---- Animated Thumbnail (canvas, no image needed) ----
+(function(){
+  const cv=document.getElementById("tcanvas"); if(!cv) return;
+  const ctx=cv.getContext("2d"); const W=540,H=960;
+  let style="pop", start=performance.now(), raf=null;
+  const palettes=[["#1a0533","#f5c542","#ff8a00"],["#001a33","#38bdf8","#a78bfa"],["#330505","#ff5252","#f5c542"],["#052e16","#4ade80","#facc15"],["#111111","#ffffff","#f5c542"]];
+  let pal=palettes[0];
+  function words(){
+    const t=(document.getElementById("topic").value||"AI Ad, Bina Camera").trim();
+    const clean=t.replace(/[,]/g,"").split(/\s+/).filter(Boolean).slice(0,5);
+    return clean.length?clean:["JAMES","BOND"];
+  }
+  function wrapLines(ws){
+    const lines=[]; let cur="";
+    ws.forEach(w=>{ if((cur+" "+w).trim().length>11){ if(cur)lines.push(cur); cur=w; } else cur=(cur+" "+w).trim(); });
+    if(cur)lines.push(cur); return lines.slice(0,4);
+  }
+  function draw(now){
+    const t=((now-start)%3000)/3000; // 3s loop
+    const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,pal[0]); g.addColorStop(1,"#000");
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    // moving rings
+    ctx.strokeStyle=pal[1]+"44"; ctx.lineWidth=3;
+    for(let i=0;i<3;i++){ ctx.beginPath(); ctx.arc(W/2,H/2,120+i*90+Math.sin(now/500+i)*14,0,Math.PI*2); ctx.stroke(); }
+    if(style==="confetti"){
+      for(let i=0;i<90;i++){
+        const x=(i*67)%W, y=((i*131)+(now/6)*(1+(i%3)))%(H+40)-20;
+        ctx.fillStyle=[pal[1],pal[2],"#ffffff"][i%3];
+        ctx.save(); ctx.translate(x,y); ctx.rotate(now/300+i); ctx.fillRect(-6,-3,12,6); ctx.restore();
+      }
+    }
+    const lines=wrapLines(words().map(w=>w.toUpperCase()));
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    lines.forEach((line,i)=>{
+      let scale=1, dx=0, dy=0, alpha=1;
+      const local=Math.min(1,Math.max(0,(t*1.4)-i*0.12));
+      if(style==="pop"){ scale=0.4+0.6*(1-Math.pow(1-local,3)) + (local>=1?Math.sin(now/180+i)*0.02:0); alpha=local; }
+      if(style==="zoom"){ scale=0.75+0.45*t; }
+      if(style==="shake"){ dx=Math.sin(now/28+i*2)*7; dy=Math.cos(now/31+i)*5; }
+      if(style==="slide"){ dx=(1-local)*-W*0.9; alpha=local; }
+      if(style==="glow"){ scale=1+Math.sin(now/260+i)*0.045; }
+      if(style==="confetti"){ scale=0.5+0.5*(1-Math.pow(1-local,3)); alpha=local; }
+      ctx.save();
+      ctx.globalAlpha=alpha;
+      ctx.translate(W/2+dx, H/2+(i-(lines.length-1)/2)*118+dy);
+      ctx.scale(scale,scale);
+      ctx.font="900 76px system-ui, Arial, sans-serif";
+      if(style==="glow"){ ctx.shadowColor=pal[1]; ctx.shadowBlur=34+Math.sin(now/200)*16; }
+      ctx.lineWidth=12; ctx.strokeStyle="#000"; ctx.strokeText(line,0,0);
+      ctx.fillStyle=i%2?pal[2]:pal[1]; ctx.fillText(line,0,0);
+      ctx.restore();
+    });
+    ctx.globalAlpha=1; ctx.shadowBlur=0;
+    ctx.font="800 30px system-ui, Arial"; ctx.fillStyle="#ffffffcc";
+    ctx.fillText("▶ WATCH NOW", W/2, H-90);
+    raf=requestAnimationFrame(draw);
+  }
+  raf=requestAnimationFrame(draw);
+  document.querySelectorAll(".tstyle").forEach(b=>{
+    b.onclick=()=>{ style=b.dataset.style; pal=palettes[Math.floor(Math.random()*palettes.length)]; start=performance.now();
+      document.getElementById("tstatus").textContent="Style: "+b.textContent.trim()+" — darek vakhte rang pan badlashe."; };
+  });
+  document.getElementById("tdownload").onclick=()=>{
+    const st=document.getElementById("tstatus");
+    if(!cv.captureStream||typeof MediaRecorder==="undefined"){ st.textContent="Aa browser ma download nathi thatu, Chrome ma try karo."; return; }
+    const stream=cv.captureStream(30);
+    const rec=new MediaRecorder(stream,{mimeType:"video/webm",videoBitsPerSecond:6000000});
+    const chunks=[]; rec.ondataavailable=e=>chunks.push(e.data);
+    rec.onstop=()=>{
+      const blob=new Blob(chunks,{type:"video/webm"});
+      const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+      a.download="animated-thumbnail-"+style+".webm"; a.click();
+      st.textContent="✅ Download thai gayu — animated-thumbnail-"+style+".webm";
+    };
+    start=performance.now(); rec.start(); st.textContent="⏺ Record thay chhe… 3 second";
+    setTimeout(()=>rec.stop(),3000);
+  };
+})();
+</script></body></html>
